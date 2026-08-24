@@ -1,0 +1,144 @@
+import React, { useEffect } from 'react';
+import { narrate, stopNarration, preloadNarration, celebrate } from '../../utils/audio';
+import { introNarration, wonderNarration, reflectNarration } from '../../utils/narration';
+
+export const ProgressMap = ({ currentPhase, onSelectPhase }) => {
+  const phases = [
+    { key: 'wonder', name: 'Wonder', icon: '🔍' },
+    { key: 'story', name: 'Story', icon: '📖' },
+    { key: 'simulate', name: 'Simulate', icon: '🧪' },
+    { key: 'play', name: 'Practice', icon: '🎮' },
+    { key: 'reflect', name: 'Reflect', icon: '📝' }
+  ];
+
+  return (
+    <div className="progress-map">
+      {phases.map((p, i) => {
+        const isActive = i === currentPhase;
+        const isDone = i < currentPhase;
+        return (
+          <button
+            key={p.key}
+            type="button"
+            className={`progress-dot ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}`}
+            onClick={() => onSelectPhase && onSelectPhase(p.key)}
+            title={`Go to ${p.name} phase`}
+            aria-label={`Phase ${i + 1}: ${p.name}`}
+          >
+            <div className="dot-num">
+              {isDone ? '✓' : `0${i + 1}`}
+            </div>
+            <span className="dot-label">{p.icon} {p.name}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
+export const MascotAvatar = ({ mood = 'happy', text }) => {
+  return (
+    <div className="mascot-area">
+      <div className="mascot-circle">
+        <img src="/assets/images/mascot.png" alt="Mascot" />
+      </div>
+      {text && (
+        <div className="speech-bubble">
+          {text}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export const IntroScreen = ({ onStart }) => {
+  return (
+    <div className="phase-container intro-screen">
+      <div className="intro-header">
+        <MascotAvatar text="Ready for a comparing adventure? ✨" />
+      </div>
+      <h1 className="intro-title">Comparing <span style={{ color: '#FFC107' }}>Numbers</span></h1>
+      <p className="intro-subtitle">Join Wei Ming on a journey to compare numbers 0–200 through stories, simulations, and practice games!</p>
+
+      <div className="learning-journey-map">
+        <h3>YOUR LEARNING JOURNEY</h3>
+        <div className="journey-grid">
+          <div className="journey-item">Wonder</div>
+          <div className="journey-arrow">→</div>
+          <div className="journey-item">Story</div>
+          <div className="journey-arrow">→</div>
+          <div className="journey-item">Simulate</div>
+          <div className="journey-arrow">→</div>
+          <div className="journey-item">Practice</div>
+          <div className="journey-arrow">→</div>
+          <div className="journey-item">Reflect</div>
+        </div>
+      </div>
+
+      <button className="nav-btn pulse" onClick={onStart}>
+        🚀 Begin Your Journey!
+      </button>
+
+      <div className="intro-cards-row">
+        <div className="mini-card">🔢 Count & Compare</div>
+        <div className="mini-card">🧱 Simulations</div>
+        <div className="mini-card">🏆 Practice Worlds</div>
+      </div>
+    </div>
+  );
+};
+
+export const WonderPhase = ({ onComplete }) => {
+  // Narrate wonder prompt on mount
+  useEffect(() => {
+    const segments = wonderNarration();
+    preloadNarration(segments);
+    const narration = narrate(segments, true);
+    return () => narration.cancel();
+  }, []);
+
+  return (
+    <div className="phase-container wonder-phase">
+      <div className="wonder-header">
+        <div className="wonder-icon-large">?</div>
+        <MascotAvatar text="Hmm... I wonder... 🤔" />
+      </div>
+
+      <div className="wonder-card-glow">
+        <div className="card-top-icon">🔮</div>
+        <h2>If you had a jar full of stickers, how would you know which jar has MORE?</h2>
+        <p>What if there's a magical trick using place value?</p>
+      </div>
+
+      <button className="nav-btn" onClick={onComplete}>
+        ✨ Let's Discover! ✨
+      </button>
+    </div>
+  );
+};
+
+export const ReflectPhase = ({ xp, onComplete }) => {
+  // Narrate reflection on mount
+  useEffect(() => {
+    const segments = reflectNarration(xp);
+    preloadNarration(segments);
+    const narration = narrate(segments, true);
+    return () => narration.cancel();
+  }, [xp]);
+
+  return (
+    <div className="phase-container reflect-phase">
+      <MascotAvatar text="Amazing work! You're a math champion! 🏆" />
+      <h2>Lesson Complete!</h2>
+      <div className="xp-summary-card">
+        <div className="xp-val">{xp}</div>
+        <div className="xp-label">XP EARNED</div>
+      </div>
+      <div className="reflect-box">
+        <p>What was your favorite way to compare numbers today?</p>
+        <textarea placeholder="Type your thoughts here..." />
+      </div>
+      <button className="nav-btn" onClick={onComplete}>Finish Journey</button>
+    </div>
+  );
+};
